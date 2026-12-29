@@ -19,9 +19,22 @@ package fuel
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.fail
 
 class UriCodecTests {
+    @Test
+    fun invalidHexDigitsDoNotAppendPartialBytes() {
+        assertEquals("a\uFFFDb", UriCodec.decode("a%xb"))
+        assertEquals("a\uFFFDb", UriCodec.decode("a%2x%62"))
+    }
+
+    @Test
+    fun invalidUtf8RespectsThrowOnFailure() {
+        assertEquals("a\uFFFDb", UriCodec.decode("a%C3b"))
+        assertFailsWith<IllegalArgumentException> { UriCodec.decode("a%C3b", throwOnFailure = true) }
+    }
+
     @Test
     fun testDecode_emptyString_returnsEmptyString() {
         assertEquals(

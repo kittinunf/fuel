@@ -209,7 +209,7 @@ public object UriCodec {
         // (empty if the last char wasn't a escaped char).
         ByteBuffer(s.length).apply {
             var i = 0
-            while (i < s.length) {
+            input@ while (i < s.length) {
                 when (val c = s[i++]) {
                     '+' -> {
                         flushDecodingByteAccumulator(builder, throwOnFailure)
@@ -243,7 +243,7 @@ public object UriCodec {
                                 } else {
                                     flushDecodingByteAccumulator(builder, throwOnFailure)
                                     builder.append(INVALID_INPUT_CHARACTER)
-                                    break
+                                    continue@input
                                 }
                             }
                             hexValue = (hexValue * 0x10 + newDigit).toByte()
@@ -278,12 +278,12 @@ public object UriCodec {
             buffer[writePosition++] = byte
         }
 
-        fun decodeToStringAndReset() =
+        fun decodeToStringAndReset(throwOnFailure: Boolean) =
             try {
                 buffer.decodeToString(
                     startIndex = 0,
                     endIndex = writePosition,
-                    throwOnInvalidSequence = false,
+                    throwOnInvalidSequence = throwOnFailure,
                 )
             } finally {
                 writePosition = 0
@@ -297,7 +297,7 @@ public object UriCodec {
         if (writePosition == 0) return
 
         try {
-            builder.append(decodeToStringAndReset())
+            builder.append(decodeToStringAndReset(throwOnFailure))
         } catch (e: Exception) {
             if (throwOnFailure) {
                 throw IllegalArgumentException(e)
