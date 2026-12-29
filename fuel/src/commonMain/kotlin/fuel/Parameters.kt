@@ -1,8 +1,9 @@
 package fuel
 
 public fun String.fillURLWithParameters(parameters: List<Pair<String, String>>): String {
+    val base = substringBefore('#')
     val joiner =
-        if (this.contains("?")) {
+        if (base.contains("?")) {
             if (parameters.isNotEmpty()) {
                 "&"
             } else {
@@ -12,7 +13,7 @@ public fun String.fillURLWithParameters(parameters: List<Pair<String, String>>):
         } else {
             "?"
         }
-    return this + joiner + parameters.formUrlEncode()
+    return base + joiner + parameters.formUrlEncode() + substring(base.length)
 }
 
 private fun List<Pair<String, String>>.formUrlEncode(): String = buildString { formUrlEncodeTo(this) }
