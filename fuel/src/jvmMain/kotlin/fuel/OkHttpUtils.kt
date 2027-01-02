@@ -41,6 +41,7 @@ public fun Call.performAsyncWithSSE(): Flow<String> =
                     }
                 }
             }
+            close() // The server ended the stream, complete the flow
         } catch (e: Exception) {
             close(e) // Properly close on error
         } finally {

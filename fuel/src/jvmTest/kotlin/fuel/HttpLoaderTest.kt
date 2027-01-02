@@ -1,6 +1,8 @@
 package fuel
 
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.io.readString
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -222,6 +224,25 @@ class HttpLoaderTest {
             val request1 = mockWebServer.takeRequest()
 
             assertEquals("HEAD", request1.method)
+        }
+
+    @Test
+    fun `sse test data completes when the stream ends`() =
+        runBlocking {
+            mockWebServer.enqueue(MockResponse(body = "data: Hello\n\ndata: World\n\n"))
+
+            val events =
+                withTimeout(5_000) {
+                    httpLoader
+                        .sse {
+                            url = mockWebServer.url("sse").toString()
+                        }.toList()
+                }
+
+            val request1 = mockWebServer.takeRequest()
+
+            assertEquals("GET", request1.method)
+            assertEquals(listOf("Hello", "World"), events)
         }
 
     @Test
